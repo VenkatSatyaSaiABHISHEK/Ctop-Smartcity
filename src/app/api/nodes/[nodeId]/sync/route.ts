@@ -28,7 +28,7 @@ export async function POST(
   }
 
   const fullBackfill = request.nextUrl.searchParams.get("full") === "1";
-  const result = await syncNodeFromSource(node.id, fullBackfill ? 8000 : 100);
+  const result = await syncNodeFromSource(node.id, fullBackfill ? 200 : 100);
   await recordAuditLog({
     actorId: ctx.userId,
     actorEmail: ctx.email,

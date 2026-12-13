@@ -66,8 +66,8 @@ export async function syncNodeFromSource(nodeId: string, resultsLimit = 50): Pro
   }
 
   try {
-    const isInitialBackfill = !dataSource.last_entry_id || resultsLimit >= 1000;
-    const effectiveLimit = isInitialBackfill ? 8000 : resultsLimit;
+    const isInitialBackfill = !dataSource.last_entry_id;
+    const effectiveLimit = isInitialBackfill ? 200 : Math.min(resultsLimit, 200);
     const { feeds } = await fetchThingSpeakFeeds(dataSource.thingspeak_channel_id, readApiKey, {
       results: effectiveLimit,
     });
@@ -131,6 +131,31 @@ export async function syncNodeFromSource(nodeId: string, resultsLimit = 50): Pro
           throw new Error(insertErr.message);
         }
         insertedCount += upserted?.length ?? 0;
+      }
+    }
+
+    // Per-node rolling cap: when a node reaches 500+ raw readings, keep the latest 250
+    // and delete the oldest readings so Supabase stays fast and bounded.
+    const { count: totalNodeReadings } = await admin
+      .from("node_readings")
+      .select("id", { count: "exact", head: true })
+      .eq("node_id", nodeId);
+
+    if (totalNodeReadings && totalNodeReadings >= 500) {
+      const { data: cutoffRow } = await admin
+        .from("node_readings")
+        .select("recorded_at")
+        .eq("node_id", nodeId)
+        .order("recorded_at", { ascending: false })
+        .range(249, 249)
+        .maybeSingle();
+
+      if (cutoffRow?.recorded_at) {
+        await admin
+          .from("node_readings")
+          .delete()
+          .eq("node_id", nodeId)
+          .lt("recorded_at", cutoffRow.recorded_at);
       }
     }
 
