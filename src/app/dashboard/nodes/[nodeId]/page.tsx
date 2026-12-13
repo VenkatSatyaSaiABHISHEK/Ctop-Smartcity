@@ -120,7 +120,7 @@ export default async function NodeDetailPage({
             No parameters configured for this node yet.
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
             {activeParams.map((param) => {
               const rawVal = latest?.values?.[param.parameter_key];
               const displayVal =
@@ -128,18 +128,18 @@ export default async function NodeDetailPage({
               return (
                 <div
                   key={param.id}
-                  className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs"
+                  className="rounded-xl border border-[#E5E7EB] bg-white p-4 shadow-xs"
                 >
-                  <p className="text-xs font-medium text-[#64748B]">{param.display_name}</p>
-                  <p className="mt-2 text-2xl font-bold tracking-tight text-[#111827]">
+                  <p className="text-xs font-medium text-[#64748B] truncate">{param.display_name}</p>
+                  <p className="mt-1.5 text-xl font-bold tracking-tight text-[#111827]">
                     {displayVal}
                     {param.unit && displayVal !== "—" && (
-                      <span className="ml-1 text-sm font-medium text-[#64748B]">
+                      <span className="ml-1 text-xs font-medium text-[#64748B]">
                         {param.unit}
                       </span>
                     )}
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#94A3B8]">
+                  <p className="mt-1 font-mono text-[11px] text-[#94A3B8] truncate">
                     {param.field_key} → {param.parameter_key}
                   </p>
                 </div>
