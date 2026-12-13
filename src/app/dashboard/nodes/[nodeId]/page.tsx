@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getEffectiveNodePermissions, requirePageAuth } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
@@ -14,11 +16,17 @@ import type { NodeDataSource, NodeParameter, NodeReading, NodeRecord } from "@/t
 
 export default async function NodeDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ nodeId: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const ctx = await requirePageAuth();
   const { nodeId } = await params;
+  const { page: pageParam } = await searchParams;
+  const pageSize = 20;
+  const currentPage = Math.max(1, Math.min(400, Number(pageParam || 1) || 1));
+  const fetchResultsCount = Math.min(currentPage * pageSize + 1, 8000);
 
   let node: NodeRecord | null = null;
   let perms = {
@@ -75,7 +83,7 @@ export default async function NodeDetailPage({
           .eq("is_active", true)
           .order("display_order", { ascending: true })
           .returns<NodeParameter[]>(),
-        fetchLiveReadingsForNode(node.id, { results: 40 }).catch(() => []),
+        fetchLiveReadingsForNode(node.id, { results: fetchResultsCount }).catch(() => []),
         admin
           .from("nodes")
           .select("id, node_code, name, status")
@@ -90,6 +98,10 @@ export default async function NodeDetailPage({
   }
 
   const latest = readingList[0] ?? null;
+  const startIdx = (currentPage - 1) * pageSize;
+  const pagedReadings = readingList.slice(startIdx, startIdx + pageSize);
+  const hasOlder = readingList.length > startIdx + pageSize && currentPage < 400;
+  const hasNewer = currentPage > 1;
 
   return (
     <div className="space-y-6">
@@ -154,12 +166,13 @@ export default async function NodeDetailPage({
             </p>
           </div>
           <span className="text-xs font-mono text-[#64748B]">
-            Showing latest {Math.min(readingList.length, 20)} entries
+            Page {currentPage} · Entries {pagedReadings.length > 0 ? startIdx + 1 : 0}–
+            {startIdx + pagedReadings.length}
           </span>
         </div>
 
-        {readingList.length === 0 ? (
-          <p className="text-xs text-[#64748B]">No telemetry logs recorded yet.</p>
+        {pagedReadings.length === 0 ? (
+          <p className="text-xs text-[#64748B]">No telemetry logs recorded for this page.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -178,10 +191,10 @@ export default async function NodeDetailPage({
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E7EB]">
-                {readingList.slice(0, 20).map((r, idx) => (
+                {pagedReadings.map((r, idx) => (
                   <tr key={r.id} className="hover:bg-[#F8FAFC]">
                     <td className="py-2.5 pr-4 font-mono text-[#64748B] whitespace-nowrap">
-                      #{r.source_entry_id ?? readingList.length - idx}
+                      #{r.source_entry_id ?? Math.max(1, readingList.length - (startIdx + idx))}
                     </td>
                     <td className="py-2.5 pr-4 whitespace-nowrap">
                       <span className="rounded bg-[#2563EB]/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#2563EB]">
@@ -212,6 +225,47 @@ export default async function NodeDetailPage({
                 ))}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {/* Pagination Arrows for Live ThingSpeak History */}
+        {(hasNewer || hasOlder) && (
+          <div className="mt-4 pt-3 border-t border-[#E5E7EB] flex items-center justify-between text-xs">
+            <div>
+              {hasNewer ? (
+                <Link
+                  href={`/dashboard/nodes/${node.id}?page=${currentPage - 1}`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 font-medium text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] transition"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Newer Data
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-1.5 text-[#94A3B8]">
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Latest
+                </span>
+              )}
+            </div>
+
+            <span className="font-mono text-[#64748B]">Page {currentPage}</span>
+
+            <div>
+              {hasOlder ? (
+                <Link
+                  href={`/dashboard/nodes/${node.id}?page=${currentPage + 1}`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 font-medium text-[#111827] hover:border-[#2563EB] hover:text-[#2563EB] transition"
+                >
+                  Older Data
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-1.5 text-[#94A3B8]">
+                  End of History
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>
