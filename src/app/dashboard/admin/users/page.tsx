@@ -86,6 +86,28 @@ export default async function AdminUsersPage() {
     revalidatePath("/dashboard/admin/users");
   }
 
+  async function deleteUserAction(formData: FormData) {
+    "use server";
+    const actor = await requirePageAuth(["super_admin"]);
+    const userId = String(formData.get("user_id") || "");
+    if (!userId || userId === actor.userId) return;
+
+    const db = createAdminClient();
+    await db.auth.admin.deleteUser(userId);
+    await db.from("profiles").delete().eq("id", userId);
+
+    await recordAuditLog({
+      actorId: actor.userId,
+      actorEmail: actor.email,
+      actorRole: actor.profile.role,
+      action: "USER_DELETED",
+      targetType: "user",
+      targetId: userId,
+    });
+
+    revalidatePath("/dashboard/admin/users");
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -174,7 +196,7 @@ export default async function AdminUsersPage() {
                       {u.status}
                     </span>
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-3 text-right space-x-3">
                     <form action={toggleUserStatusAction} className="inline">
                       <input type="hidden" name="user_id" value={u.id} />
                       <input
@@ -189,6 +211,17 @@ export default async function AdminUsersPage() {
                         {u.status === "active" ? "Suspend & Revoke" : "Activate"}
                       </button>
                     </form>
+                    {u.role !== "super_admin" && (
+                      <form action={deleteUserAction} className="inline">
+                        <input type="hidden" name="user_id" value={u.id} />
+                        <button
+                          type="submit"
+                          className="text-xs font-medium text-[#DC2626] hover:underline"
+                        >
+                          Delete
+                        </button>
+                      </form>
+                    )}
                   </td>
                 </tr>
               ))}
