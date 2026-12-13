@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getEffectiveNodePermissions, requirePageAuth } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
+import { AutoRefreshLive } from "@/components/nodes/AutoRefreshLive";
 import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import {
   DEMO_DATA_SOURCES,
@@ -114,12 +115,18 @@ export default async function NodeDetailPage({
 
       {/* Dynamic Sensor Parameter Cards */}
       <div>
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 className="text-sm font-semibold text-[#111827]">Live Sensor Parameters</h2>
-          <span className="text-xs text-[#64748B]">
-            Sensor timestamp:{" "}
-            {latest ? new Date(latest.recorded_at).toLocaleString() : "No readings yet"}
-          </span>
+          <div className="flex items-center gap-2.5">
+            <AutoRefreshLive
+              intervalSeconds={node.expected_interval_seconds}
+              enabled={currentPage === 1 && node.is_enabled}
+            />
+            <span className="text-xs text-[#64748B]">
+              Sensor timestamp:{" "}
+              {latest ? new Date(latest.recorded_at).toLocaleString() : "No readings yet"}
+            </span>
+          </div>
         </div>
 
         {activeParams.length === 0 ? (
