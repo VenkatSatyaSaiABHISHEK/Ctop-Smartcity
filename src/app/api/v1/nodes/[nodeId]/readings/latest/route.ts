@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
-import { createAdminClient } from "@/lib/supabase/server";
 import { authenticateV1Request, resolveAuthorizedNode } from "@/lib/api/v1-auth";
+import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import { apiError, apiSuccess } from "@/lib/api/response";
 
 export async function GET(
@@ -15,28 +15,28 @@ export async function GET(
   if (resolved.error) return resolved.error;
 
   const { node } = resolved;
-  const admin = createAdminClient();
-  const { data: latest, error } = await admin
-    .from("node_readings")
-    .select("recorded_at, ingested_at, values")
-    .eq("node_id", node.id)
-    .order("recorded_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
 
-  if (error) {
-    return apiError("Failed to fetch latest reading.", 500, "INTERNAL_ERROR", auth.rateHeaders);
+  try {
+    const live = await fetchLiveReadingsForNode(node.id, { results: 1 });
+    const latest = live[0] ?? null;
+
+    return apiSuccess(
+      {
+        node_id: node.node_code,
+        category: node.category?.slug ?? null,
+        timestamp: latest?.recorded_at ?? null,
+        ingested_at: latest?.ingested_at ?? null,
+        data: latest?.values ?? {},
+      },
+      200,
+      auth.rateHeaders
+    );
+  } catch (err) {
+    return apiError(
+      err instanceof Error ? err.message : "Failed to fetch latest reading from ThingSpeak.",
+      502,
+      "UPSTREAM_ERROR",
+      auth.rateHeaders
+    );
   }
-
-  return apiSuccess(
-    {
-      node_id: node.node_code,
-      category: node.category?.slug ?? null,
-      timestamp: latest?.recorded_at ?? null,
-      ingested_at: latest?.ingested_at ?? null,
-      data: latest?.values ?? {},
-    },
-    200,
-    auth.rateHeaders
-  );
 }

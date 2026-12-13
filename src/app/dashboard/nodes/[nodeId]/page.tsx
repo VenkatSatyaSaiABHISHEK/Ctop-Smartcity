@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getEffectiveNodePermissions, requirePageAuth } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
+import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import {
   DEMO_DATA_SOURCES,
   DEMO_NODES,
@@ -64,7 +65,7 @@ export default async function NodeDetailPage({
     );
     if (!perms.canView) notFound();
 
-    const [{ data: ds }, { data: parameters }, { data: readings }, { data: siblings }] =
+    const [{ data: ds }, { data: parameters }, liveReadings, { data: siblings }] =
       await Promise.all([
         admin.from("node_data_sources").select("*").eq("node_id", node.id).maybeSingle<NodeDataSource>(),
         admin
@@ -74,13 +75,7 @@ export default async function NodeDetailPage({
           .eq("is_active", true)
           .order("display_order", { ascending: true })
           .returns<NodeParameter[]>(),
-        admin
-          .from("node_readings")
-          .select("*")
-          .eq("node_id", node.id)
-          .order("recorded_at", { ascending: false })
-          .limit(40)
-          .returns<NodeReading[]>(),
+        fetchLiveReadingsForNode(node.id, { results: 40 }).catch(() => []),
         admin
           .from("nodes")
           .select("id, node_code, name, status")
@@ -90,7 +85,7 @@ export default async function NodeDetailPage({
       ]);
     dataSource = ds;
     activeParams = parameters ?? [];
-    readingList = readings ?? [];
+    readingList = liveReadings;
     siblingNodes = (siblings ?? []) as typeof siblingNodes;
   }
 

@@ -3,6 +3,7 @@ import { getEffectiveNodePermissions, requirePageAuth } from "@/lib/auth/session
 import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
 import { JsonApiViewer } from "@/components/nodes/JsonApiViewer";
+import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import { DEMO_NODES, getDemoReadingsForNode, isDemoMode } from "@/lib/demo/mock-store";
 import type { NodeRecord } from "@/types/database";
 
@@ -64,19 +65,14 @@ export default async function NodeApiPage({
     notFound();
   }
 
-  const [{ data: latest }, { data: maskedCreds }] = await Promise.all([
-    admin
-      .from("node_readings")
-      .select("recorded_at, ingested_at, values")
-      .eq("node_id", node.id)
-      .order("recorded_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+  const [liveReadings, { data: maskedCreds }] = await Promise.all([
+    fetchLiveReadingsForNode(node.id, { results: 1 }).catch(() => []),
     admin
       .from("encrypted_api_credentials")
       .select("credential_type, masked_hint")
       .eq("node_id", node.id),
   ]);
+  const latest = liveReadings[0] ?? null;
 
   const initialPayload = {
     success: true,

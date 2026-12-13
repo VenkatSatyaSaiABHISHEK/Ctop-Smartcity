@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedContext, getEffectiveNodePermissions } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
+import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import { apiError } from "@/lib/api/response";
 
 export async function GET(
@@ -30,18 +31,11 @@ export async function GET(
 
   if (!node) return apiError("Node not found.", 404, "NOT_FOUND");
 
-  let query = admin
-    .from("node_readings")
-    .select("recorded_at, values")
-    .eq("node_id", nodeId)
-    .order("recorded_at", { ascending: false })
-    .limit(2000);
-
-  if (start) query = query.gte("recorded_at", new Date(start).toISOString());
-  if (end) query = query.lte("recorded_at", new Date(end).toISOString());
-
-  const { data: readings, error } = await query;
-  if (error) return apiError("Failed to export readings.", 500, "INTERNAL_ERROR");
+  const readings = await fetchLiveReadingsForNode(nodeId, {
+    results: 2000,
+    start: start ? new Date(start).toISOString() : undefined,
+    end: end ? new Date(end).toISOString() : undefined,
+  });
 
   const paramList = params ?? [];
   const headers = [
@@ -56,7 +50,7 @@ export async function GET(
 
   const lines = [
     headers.map(escapeCsv).join(","),
-    ...(readings ?? []).map((r) => {
+    ...readings.map((r) => {
       const vals = r.values as Record<string, unknown>;
       return [
         escapeCsv(r.recorded_at),

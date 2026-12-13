@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
-import { createAdminClient } from "@/lib/supabase/server";
 import { authenticateV1Request, resolveAuthorizedNode } from "@/lib/api/v1-auth";
+import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import { apiError, apiSuccess } from "@/lib/api/response";
 
 export async function GET(
@@ -18,56 +18,46 @@ export async function GET(
   const searchParams = request.nextUrl.searchParams;
   const limit = Math.min(Math.max(Number(searchParams.get("limit") || 50), 1), 1000);
   const offset = Math.max(Number(searchParams.get("offset") || 0), 0);
-  const start = searchParams.get("start");
-  const end = searchParams.get("end");
+  const start = searchParams.get("start") || undefined;
+  const end = searchParams.get("end") || undefined;
   const field = searchParams.get("field");
 
-  const admin = createAdminClient();
-  let query = admin
-    .from("node_readings")
-    .select("recorded_at, ingested_at, values", { count: "exact" })
-    .eq("node_id", node.id)
-    .order("recorded_at", { ascending: false })
-    .range(offset, offset + limit - 1);
-
-  if (start) {
-    const startDate = new Date(start);
-    if (Number.isNaN(startDate.getTime())) {
-      return apiError("Invalid start timestamp.", 400, "VALIDATION_ERROR", auth.rateHeaders);
-    }
-    query = query.gte("recorded_at", startDate.toISOString());
+  if (start && Number.isNaN(new Date(start).getTime())) {
+    return apiError("Invalid start timestamp.", 400, "VALIDATION_ERROR", auth.rateHeaders);
+  }
+  if (end && Number.isNaN(new Date(end).getTime())) {
+    return apiError("Invalid end timestamp.", 400, "VALIDATION_ERROR", auth.rateHeaders);
   }
 
-  if (end) {
-    const endDate = new Date(end);
-    if (Number.isNaN(endDate.getTime())) {
-      return apiError("Invalid end timestamp.", 400, "VALIDATION_ERROR", auth.rateHeaders);
-    }
-    query = query.lte("recorded_at", endDate.toISOString());
-  }
+  try {
+    const liveReadings = await fetchLiveReadingsForNode(node.id, {
+      results: Math.min(limit + offset, 8000),
+      start: start ? new Date(start).toISOString() : undefined,
+      end: end ? new Date(end).toISOString() : undefined,
+    });
 
-  const { data, count, error } = await query;
-  if (error) {
-    return apiError("Failed to load readings.", 500, "INTERNAL_ERROR", auth.rateHeaders);
-  }
-
-  const readings = (data ?? []).map((row) => {
-    const vals = row.values as Record<string, unknown>;
-    return {
+    const sliced = liveReadings.slice(offset, offset + limit).map((row) => ({
       timestamp: row.recorded_at,
       ingested_at: row.ingested_at,
-      data: field ? { [field]: vals[field] ?? null } : vals,
-    };
-  });
+      data: field ? { [field]: row.values[field] ?? null } : row.values,
+    }));
 
-  return apiSuccess(
-    {
-      node_id: node.node_code,
-      category: node.category?.slug ?? null,
-      readings,
-      pagination: { limit, offset, total: count ?? 0 },
-    },
-    200,
-    auth.rateHeaders
-  );
+    return apiSuccess(
+      {
+        node_id: node.node_code,
+        category: node.category?.slug ?? null,
+        readings: sliced,
+        pagination: { limit, offset, total: liveReadings.length },
+      },
+      200,
+      auth.rateHeaders
+    );
+  } catch (err) {
+    return apiError(
+      err instanceof Error ? err.message : "Failed to fetch live readings from ThingSpeak.",
+      502,
+      "UPSTREAM_ERROR",
+      auth.rateHeaders
+    );
+  }
 }

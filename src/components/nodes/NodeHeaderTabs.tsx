@@ -98,26 +98,15 @@ export function NodeHeaderTabs({
 
         <div className="flex flex-wrap items-center gap-2.5">
           {canConfigure && (
-            <>
-              <button
-                type="button"
-                onClick={() => handleSyncNow(false)}
-                disabled={syncing}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC] disabled:opacity-60 transition"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
-                {syncing ? "Syncing..." : "Sync Now"}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSyncNow(true)}
-                disabled={syncing}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#2563EB]/30 bg-[#2563EB]/5 px-3.5 py-2 text-xs font-semibold text-[#2563EB] hover:bg-[#2563EB]/10 disabled:opacity-60 transition"
-                title="Pull up to 8,000 historical entries from ThingSpeak into Supabase"
-              >
-                Pull Full History
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={() => handleSyncNow(false)}
+              disabled={syncing}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F8FAFC] disabled:opacity-60 transition"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+              {syncing ? "Checking..." : "Refresh Status"}
+            </button>
           )}
 
           {isSafeHttpUrl(node.dashboard_url) && (

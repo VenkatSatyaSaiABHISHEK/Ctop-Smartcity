@@ -5,6 +5,7 @@ import { getEffectiveNodePermissions, requirePageAuth } from "@/lib/auth/session
 import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
 import { SingleMetricAreaChart } from "@/components/charts/TelemetryCharts";
+import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import {
   DEMO_NODES,
   DEMO_PARAMETERS,
@@ -71,7 +72,7 @@ export default async function NodeAnalyticsPage({
     canConfigure = perms.canConfigure || ctx.profile.role === "super_admin";
     canViewDocs = perms.canViewDocs || ctx.profile.role === "super_admin";
 
-    const [{ data: parameters }, { data: readings }, { data: hourlyRollups }] = await Promise.all([
+    const [{ data: parameters }, liveReadings] = await Promise.all([
       admin
         .from("node_parameters")
         .select("*")
@@ -79,45 +80,13 @@ export default async function NodeAnalyticsPage({
         .eq("is_active", true)
         .order("display_order", { ascending: true })
         .returns<NodeParameter[]>(),
-      admin
-        .from("node_readings")
-        .select("*")
-        .eq("node_id", node.id)
-        .gte("recorded_at", sinceIso)
-        .order("recorded_at", { ascending: true })
-        .limit(1000)
-        .returns<NodeReading[]>(),
-      admin
-        .from("node_readings_hourly")
-        .select("bucket_hour, stats")
-        .eq("node_id", node.id)
-        .gte("bucket_hour", sinceIso)
-        .order("bucket_hour", { ascending: true })
-        .limit(1000),
+      fetchLiveReadingsForNode(node.id, {
+        results: 800,
+        start: sinceIso,
+      }).catch(() => []),
     ]);
     activeParams = parameters ?? [];
-    if ((readings ?? []).length > 0) {
-      readingList = readings ?? [];
-    } else if ((hourlyRollups ?? []).length > 0) {
-      // Fallback seamlessly to hourly rollups when raw rows have been pruned after retention
-      readingList = (hourlyRollups ?? []).map((h, idx) => {
-        const statsObj = (h.stats || {}) as Record<string, { avg?: number }>;
-        const vals: Record<string, number | null> = {};
-        for (const [k, v] of Object.entries(statsObj)) {
-          vals[k] = typeof v?.avg === "number" ? v.avg : null;
-        }
-        return {
-          id: `hourly-${idx}`,
-          node_id: node!.id,
-          recorded_at: h.bucket_hour,
-          ingested_at: h.bucket_hour,
-          source_entry_id: null,
-          values: vals,
-        };
-      });
-    } else {
-      readingList = [];
-    }
+    readingList = liveReadings.slice().reverse();
   }
 
   const chartPoints = readingList.map((r) => ({
