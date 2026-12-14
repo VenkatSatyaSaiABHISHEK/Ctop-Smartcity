@@ -1,6 +1,7 @@
 import { requirePageAuth } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { DEMO_AUDIT_LOGS, isDemoMode } from "@/lib/demo/mock-store";
+import { formatISTDateTime } from "@/lib/format/datetime";
 import type { AuditLog } from "@/types/database";
 
 export default async function AdminAuditLogsPage() {
@@ -43,7 +44,7 @@ export default async function AdminAuditLogsPage() {
               {(logs ?? []).map((log) => (
                 <tr key={log.id} className="hover:bg-[#F8FAFC]">
                   <td className="px-4 py-3 text-[#64748B] whitespace-nowrap">
-                    {new Date(log.created_at).toLocaleString()}
+                    {formatISTDateTime(log.created_at)}
                   </td>
                   <td className="px-4 py-3 font-medium text-[#111827]">
                     {log.actor_email || "System"}

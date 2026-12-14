@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, KeyRound, Loader2, MapPin, Plus, Trash2 } from "lucide-react";
 import type { ReadApiKeyItem } from "@/components/nodes/ExternalReadApiKeysCard";
+import { formatISTDateTime } from "@/lib/format/datetime";
 
 interface SimpleNode {
   id: string;
@@ -224,7 +225,7 @@ export function AdminReadKeysClient({
                   </span>
                   <span>
                     Last used:{" "}
-                    {k.last_used_at ? new Date(k.last_used_at).toLocaleString() : "Never used yet"}
+                    {formatISTDateTime(k.last_used_at, "Never used yet")}
                   </span>
                 </div>
               </div>

@@ -12,6 +12,7 @@ import {
 import { StatCard } from "@/components/ui/StatCard";
 import { NodeStatusBadge } from "@/components/ui/StatusBadge";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { formatISTDateTime } from "@/lib/format/datetime";
 import type { Category, NodeParameter } from "@/types/database";
 
 export default async function CategoryDetailPage({
@@ -157,9 +158,7 @@ export default async function CategoryDetailPage({
                       <NodeStatusBadge status={node.status} />
                     </td>
                     <td className="py-3 text-xs text-[#64748B]">
-                      {node.last_reading_at
-                        ? new Date(node.last_reading_at).toLocaleString()
-                        : "Never"}
+                      {formatISTDateTime(node.last_reading_at, "Never")}
                     </td>
                     <td className="py-3 text-right">
                       <div className="inline-flex items-center justify-end gap-2">

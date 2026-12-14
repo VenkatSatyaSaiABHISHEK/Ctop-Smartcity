@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy, Eye, KeyRound, Play, ShieldAlert } from "lucide-react";
+import { formatISTTime } from "@/lib/format/datetime";
 
 export function JsonApiViewer({
   nodeId,
@@ -144,7 +145,7 @@ export function JsonApiViewer({
             <span className="text-[#64748B]">Response Time / Timestamp</span>
             <p className="mt-0.5 font-mono text-[#111827]">
               {responseTimeMs !== null ? `${responseTimeMs} ms · ` : ""}
-              {new Date(fetchedAt).toLocaleTimeString()}
+              {formatISTTime(fetchedAt)}
             </p>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { Cpu, FolderKanban, KeyRound, ScrollText, ShieldAlert, Users, Wifi, Wifi
 import { requirePageAuth } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { StatCard } from "@/components/ui/StatCard";
+import { formatISTDateTime } from "@/lib/format/datetime";
 import {
   DEMO_AUDIT_LOGS,
   DEMO_CATEGORIES,
@@ -183,7 +184,7 @@ export default async function AdminOverviewPage() {
                 {(recentLogs ?? []).map((log) => (
                   <tr key={log.id} className="hover:bg-[#F8FAFC]">
                     <td className="py-2.5 text-[#64748B]">
-                      {new Date(log.created_at).toLocaleString()}
+                      {formatISTDateTime(log.created_at)}
                     </td>
                     <td className="py-2.5 font-medium text-[#111827]">
                       {log.actor_email || "System"}

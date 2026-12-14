@@ -3,6 +3,7 @@ import { requirePageAuth } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { StatCard } from "@/components/ui/StatCard";
 import { DEMO_WORKER, isDemoMode } from "@/lib/demo/mock-store";
+import { formatISTTime } from "@/lib/format/datetime";
 import type { WorkerHeartbeat } from "@/types/database";
 
 async function loadSystemHealth() {
@@ -60,7 +61,7 @@ export default async function SystemHealthPage() {
           value={primaryWorker ? primaryWorker.status.toUpperCase() : "NOT RUNNING"}
           subtext={
             primaryWorker
-              ? `Last heartbeat: ${new Date(primaryWorker.last_heartbeat_at).toLocaleTimeString()}`
+              ? `Last heartbeat: ${formatISTTime(primaryWorker.last_heartbeat_at)}`
               : "Run npm run worker for 24/7 polling"
           }
           icon={<HeartPulse className="h-5 w-5" />}

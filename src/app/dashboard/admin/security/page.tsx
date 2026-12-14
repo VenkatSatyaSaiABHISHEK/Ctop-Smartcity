@@ -2,6 +2,7 @@ import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import { requirePageAuth } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/server";
 import { isDemoMode } from "@/lib/demo/mock-store";
+import { formatISTDateTime } from "@/lib/format/datetime";
 
 export default async function AdminSecurityPage() {
   await requirePageAuth(["super_admin"]);
@@ -107,7 +108,7 @@ export default async function AdminSecurityPage() {
                     <td className="py-2.5 font-mono text-[#64748B]">{c.masked_hint}</td>
                     <td className="py-2.5 text-[#64748B]">v{c.key_version}</td>
                     <td className="py-2.5 text-[#64748B]">
-                      {c.rotated_at ? new Date(c.rotated_at).toLocaleString() : "Initial"}
+                      {formatISTDateTime(c.rotated_at, "Initial")}
                     </td>
                   </tr>
                 );

@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
 import { AutoRefreshLive } from "@/components/nodes/AutoRefreshLive";
 import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
+import { formatISTDateTime } from "@/lib/format/datetime";
 import {
   DEMO_DATA_SOURCES,
   DEMO_NODES,
@@ -124,7 +125,7 @@ export default async function NodeDetailPage({
             />
             <span className="text-xs text-[#64748B]">
               Sensor timestamp:{" "}
-              {latest ? new Date(latest.recorded_at).toLocaleString() : "No readings yet"}
+              {latest ? `${formatISTDateTime(latest.recorded_at)} IST` : "No readings yet"}
             </span>
           </div>
         </div>
@@ -215,10 +216,10 @@ export default async function NodeDetailPage({
                       </span>
                     </td>
                     <td className="py-2.5 pr-4 font-mono text-[#111827] whitespace-nowrap">
-                      {new Date(r.recorded_at).toLocaleString()}
+                      {formatISTDateTime(r.recorded_at)}
                     </td>
                     <td className="py-2.5 pr-4 font-mono text-[#64748B] whitespace-nowrap">
-                      {new Date(r.ingested_at).toLocaleString()}
+                      {formatISTDateTime(r.ingested_at)}
                     </td>
                     {activeParams.map((p) => {
                       const val = r.values?.[p.parameter_key];
@@ -304,7 +305,7 @@ export default async function NodeDetailPage({
           <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E5E7EB]">
             <dt className="text-[#64748B]">Last Data Received</dt>
             <dd className="mt-1 font-medium text-[#111827]">
-              {node.last_reading_at ? new Date(node.last_reading_at).toLocaleString() : "Never"}
+              {formatISTDateTime(node.last_reading_at, "Never")}
             </dd>
           </div>
           <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E5E7EB]">
@@ -316,7 +317,7 @@ export default async function NodeDetailPage({
           <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E5E7EB]">
             <dt className="text-[#64748B]">Last Successful Sync</dt>
             <dd className="mt-1 font-medium text-[#111827]">
-              {node.last_sync_at ? new Date(node.last_sync_at).toLocaleString() : "Never"}
+              {formatISTDateTime(node.last_sync_at, "Never")}
             </dd>
           </div>
         </dl>

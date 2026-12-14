@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
 import { SingleMetricAreaChart } from "@/components/charts/TelemetryCharts";
 import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
+import { formatISTChartLabel } from "@/lib/format/datetime";
 import {
   DEMO_NODES,
   DEMO_PARAMETERS,
@@ -90,12 +91,7 @@ export default async function NodeAnalyticsPage({
   }
 
   const chartPoints = readingList.map((r) => ({
-    timeLabel: new Date(r.recorded_at).toLocaleString([], {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }),
+    timeLabel: formatISTChartLabel(r.recorded_at),
     ...(r.values as Record<string, number | string | null>),
   }));
 

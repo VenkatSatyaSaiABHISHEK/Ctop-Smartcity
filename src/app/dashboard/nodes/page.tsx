@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requirePageAuth } from "@/lib/auth/session";
 import { listAuthorizedNodes } from "@/lib/iot/queries";
 import { NodeStatusBadge } from "@/components/ui/StatusBadge";
+import { formatISTDateTime } from "@/lib/format/datetime";
 
 export default async function NodesListPage() {
   const ctx = await requirePageAuth();
@@ -70,9 +71,7 @@ export default async function NodesListPage() {
                       <NodeStatusBadge status={node.status} />
                     </td>
                     <td className="px-5 py-3.5 text-xs text-[#64748B]">
-                      {node.last_reading_at
-                        ? new Date(node.last_reading_at).toLocaleString()
-                        : "Never"}
+                      {formatISTDateTime(node.last_reading_at, "Never")}
                     </td>
                     <td className="px-5 py-3.5 text-right space-x-3 text-xs font-medium">
                       <Link
