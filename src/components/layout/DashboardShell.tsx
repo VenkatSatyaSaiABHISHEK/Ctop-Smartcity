@@ -104,7 +104,7 @@ export function DashboardShell({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/lab-logo.jpg" alt="Lab" className="h-7 w-auto object-contain rounded" />
             <span className="h-4 w-px bg-[#E5E7EB]" aria-hidden="true" />
-            <span className="text-sm font-bold tracking-tight text-[#111827]">C-TOP</span>
+            <span className="text-sm font-bold tracking-tight text-[#111827]">K-TOP</span>
           </div>
 
           <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
@@ -194,7 +194,7 @@ export function DashboardShell({
               >
                 <Menu className="h-5 w-5" />
               </button>
-              <span className="font-bold text-sm text-[#111827]">C-TOP Admin</span>
+              <span className="font-bold text-sm text-[#111827]">K-TOP Admin</span>
             </div>
             <button
               type="button"
@@ -210,7 +210,7 @@ export function DashboardShell({
               <div className="fixed inset-0 bg-black/25" onClick={() => setMobileOpen(false)} />
               <div className="relative w-72 max-w-full bg-white h-full border-r border-[#E5E7EB] p-4 flex flex-col">
                 <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB]">
-                  <span className="font-bold text-[#111827]">C-TOP Super Admin</span>
+                  <span className="font-bold text-[#111827]">K-TOP Super Admin</span>
                   <button
                     type="button"
                     onClick={() => setMobileOpen(false)}
@@ -248,8 +248,8 @@ export function DashboardShell({
           <footer className="bg-white border-t border-[#E5E7EB]">
             <div className="w-full px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#64748B]">
               <span>
-                &copy; {new Date().getFullYear()} C-TOP · KIET SmartCity Lab — Administration
-                Console.
+                &copy; {new Date().getFullYear()} K-TOP · KIET Telemetry &amp; Operations Portal —
+                KIET SmartCity Lab.
               </span>
               <Link href="/dashboard/system-health" className="hover:text-[#111827] transition">
                 System Status
@@ -297,7 +297,7 @@ export function DashboardShell({
                 />
               </div>
               <span className="h-5 w-px bg-[#E5E7EB]" aria-hidden="true" />
-              <span className="text-base font-bold tracking-tight text-[#111827]">C-TOP</span>
+              <span className="text-base font-bold tracking-tight text-[#111827]">K-TOP</span>
             </Link>
           </div>
 
@@ -385,7 +385,7 @@ export function DashboardShell({
           <div className="fixed inset-0 bg-black/25" onClick={() => setMobileOpen(false)} />
           <div className="relative w-72 max-w-full bg-white h-full border-r border-[#E5E7EB] p-4 flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-[#E5E7EB]">
-              <span className="font-bold text-[#111827]">C-TOP</span>
+              <span className="font-bold text-[#111827]">K-TOP</span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
@@ -425,8 +425,8 @@ export function DashboardShell({
       <footer className="bg-white border-t border-[#E5E7EB]">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#64748B]">
           <span>
-            &copy; {new Date().getFullYear()} C-TOP · KIET SmartCity Lab — Centralized IoT Management
-            &amp; Monitoring Platform.
+            &copy; {new Date().getFullYear()} K-TOP · KIET Telemetry &amp; Operations Portal — KIET
+            SmartCity Lab.
           </span>
           <div className="flex items-center gap-4">
             <Link href="/dashboard/system-health" className="hover:text-[#111827] transition">

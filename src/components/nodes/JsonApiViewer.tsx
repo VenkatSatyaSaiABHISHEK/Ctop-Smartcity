@@ -100,7 +100,7 @@ export function JsonApiViewer({
       <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">Internal C-TOP API Endpoint</h2>
+            <h2 className="text-sm font-semibold text-[#111827]">Internal K-TOP API Endpoint</h2>
             <p className="text-xs text-[#64748B]">
               Authenticated proxy endpoint — never exposes upstream ThingSpeak keys.
             </p>
@@ -171,7 +171,7 @@ export function JsonApiViewer({
         <div className="pt-2">
           <p className="text-xs font-medium text-[#64748B] mb-1.5">Example HTTP Request (cURL)</p>
           <pre className="overflow-x-auto rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-3 text-xs font-mono text-[#111827]">
-{`curl -X GET "https://<YOUR_CTOP_DOMAIN>${endpointPath}" \\
+{`curl -X GET "https://<YOUR_KTOP_DOMAIN>${endpointPath}" \\
   -H "Authorization: Bearer <YOUR_SUPABASE_ACCESS_TOKEN>"`}
           </pre>
         </div>
@@ -261,7 +261,7 @@ export function JsonApiViewer({
                   required
                   value={reauthPassword}
                   onChange={(e) => setReauthPassword(e.target.value)}
-                  placeholder="Enter your C-TOP password"
+                  placeholder="Enter your K-TOP password"
                   className="flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#2563EB] focus:outline-none"
                 />
                 <button

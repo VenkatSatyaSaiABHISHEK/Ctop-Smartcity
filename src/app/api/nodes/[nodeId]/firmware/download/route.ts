@@ -18,7 +18,7 @@ export async function GET(
   }
 
   if (isDemoMode()) {
-    const sampleIno = `// C-TOP Sample ESP32 Sketch for ${nodeId}\n// Upload your real .zip/.ino firmware once Supabase Storage is connected.\nvoid setup() {}\nvoid loop() {}\n`;
+    const sampleIno = `// K-TOP Sample ESP32 Sketch for ${nodeId}\n// Upload your real .zip/.ino firmware once Supabase Storage is connected.\nvoid setup() {}\nvoid loop() {}\n`;
     return new NextResponse(sampleIno, {
       status: 200,
       headers: {

@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
           <div className="h-10 w-10 rounded-xl bg-[#2563EB] flex items-center justify-center shadow-sm">
             <Activity className="h-5 w-5 text-white" />
           </div>
-          <span className="text-2xl font-bold tracking-tight text-[#111827]">C-TOP</span>
+          <span className="text-2xl font-bold tracking-tight text-[#111827]">K-TOP</span>
         </div>
         <h1 className="mt-6 text-center text-xl font-semibold text-[#111827]">
           Reset your password

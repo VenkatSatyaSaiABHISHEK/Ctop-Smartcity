@@ -9,7 +9,7 @@ export default async function SettingsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-[#111827]">Account Settings</h1>
         <p className="mt-1 text-sm text-[#64748B]">
-          Your authenticated C-TOP operator profile and access level.
+          Your authenticated K-TOP operator profile and access level.
         </p>
       </div>
 

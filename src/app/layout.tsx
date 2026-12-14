@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "C-TOP — Centralized IoT Management & Monitoring Platform",
+  title: "K-TOP — KIET Telemetry & Operations Portal",
   description:
-    "Enterprise IoT infrastructure platform for managing sensor networks, API credentials, live telemetry, and analytics.",
+    "KIET SmartCity Lab IoT infrastructure portal for managing sensor networks, API credentials, live telemetry, and analytics.",
 };
 
 export default function RootLayout({

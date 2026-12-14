@@ -91,9 +91,11 @@ export default function LoginPage() {
             className="h-11 w-auto object-contain rounded-lg"
           />
         </div>
-        <div className="mt-4 flex items-center justify-center gap-2">
-          <span className="text-2xl font-bold tracking-tight text-[#111827]">C-TOP</span>
-          <span className="text-xs font-medium text-[#64748B]">· KIET Smart City Lab</span>
+        <div className="mt-4 flex flex-col items-center justify-center gap-0.5 text-center">
+          <span className="text-2xl font-bold tracking-tight text-[#111827]">K-TOP</span>
+          <span className="text-xs font-medium text-[#64748B]">
+            KIET Telemetry &amp; Operations Portal · SmartCity Lab
+          </span>
         </div>
         <h1 className="mt-6 text-center text-xl font-semibold text-[#111827]">
           Sign in to your workspace

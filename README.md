@@ -1,4 +1,4 @@
-# C-TOP — Centralized IoT Management & Monitoring Platform
+# K-TOP — KIET Telemetry & Operations Portal
 
 Enterprise IoT infrastructure platform built for **KIET Smart City Lab** with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, **Recharts**, and **Supabase (PostgreSQL + Auth + RLS + Storage)**.
 
@@ -16,7 +16,7 @@ Enterprise IoT infrastructure platform built for **KIET Smart City Lab** with **
    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
    ```
 4. **Create `.env.local`** by copying [.env.example](file:///e:/project/CTOP/.env.example) and pasting the keys above.
-   > Once `.env.local` has `NEXT_PUBLIC_SUPABASE_URL`, Development Demo Mode is automatically disabled and C-TOP runs 100% on your real Supabase database.
+   > Once `.env.local` has `NEXT_PUBLIC_SUPABASE_URL`, Development Demo Mode is automatically disabled and K-TOP runs 100% on your real Supabase database.
 5. **Run the Database Migrations** in **Supabase Dashboard → SQL Editor** (in order):
    - `supabase/migrations/20261213000001_initial_schema.sql`
    - `supabase/migrations/20261213000002_wifi_network.sql`
@@ -44,7 +44,7 @@ Enterprise IoT infrastructure platform built for **KIET Smart City Lab** with **
 
 1. **Create Categories** (`/dashboard/admin/categories`) — e.g., *Water Monitoring*, *Air Quality*, *Solar Monitoring*.
 2. **Download Category Excel/CSV Template** (`/dashboard/admin/nodes`) — select a category and click **Download Template (.csv)**, fill in `node_code`, `node_name`, `location`, `channel_id`, `read_api_key`, `write_api_key`, `wifi_ssid`, `wifi_password`, and interval.
-3. **Upload & Auto-Analyze** — C-TOP tests the ThingSpeak connection, encrypts all keys with AES-256-GCM, and detects field schema changes (e.g., 4 fields vs. 5 fields).
+3. **Upload & Auto-Analyze** — K-TOP tests the ThingSpeak connection, encrypts all keys with AES-256-GCM, and detects field schema changes (e.g., 4 fields vs. 5 fields).
 4. **Upload Device Firmware** (`/dashboard/nodes/[nodeId]/code`) — upload `.zip`, `.ino`, `.cpp`, or `.py` code packages for developers to download.
 
 ---
