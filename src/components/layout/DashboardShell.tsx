@@ -41,6 +41,7 @@ const ADMIN_NAV: NavItem[] = [
   { label: "Users", href: "/dashboard/admin/users", icon: Users, roles: ["super_admin"] },
   { label: "Manage Categories", href: "/dashboard/admin/categories", icon: FolderKanban, roles: ["super_admin"] },
   { label: "Manage Nodes", href: "/dashboard/admin/nodes", icon: Cpu, roles: ["super_admin"] },
+  { label: "Read API Keys", href: "/dashboard/admin/api-keys", icon: KeyRound, roles: ["super_admin"] },
   { label: "Permissions", href: "/dashboard/admin/permissions", icon: KeyRound, roles: ["super_admin"] },
   { label: "Audit Logs", href: "/dashboard/admin/audit-logs", icon: ScrollText, roles: ["super_admin"] },
   { label: "Security", href: "/dashboard/admin/security", icon: ShieldAlert, roles: ["super_admin"] },

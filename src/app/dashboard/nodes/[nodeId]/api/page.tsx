@@ -3,6 +3,11 @@ import { getEffectiveNodePermissions, requirePageAuth } from "@/lib/auth/session
 import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
 import { JsonApiViewer } from "@/components/nodes/JsonApiViewer";
+import {
+  ExternalReadApiKeysCard,
+  type ReadApiKeyItem,
+} from "@/components/nodes/ExternalReadApiKeysCard";
+import { decryptReadApiKey, type NodeReadApiKeyRecord } from "@/lib/api/read-keys";
 import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import { DEMO_NODES, getDemoReadingsForNode, isDemoMode } from "@/lib/demo/mock-store";
 import type { NodeRecord } from "@/types/database";
@@ -65,14 +70,48 @@ export default async function NodeApiPage({
     notFound();
   }
 
-  const [liveReadings, { data: maskedCreds }] = await Promise.all([
+  const isSuperAdmin = ctx.profile.role === "super_admin";
+
+  const [liveReadings, { data: maskedCreds }, readKeysRes] = await Promise.all([
     fetchLiveReadingsForNode(node.id, { results: 1 }).catch(() => []),
     admin
       .from("encrypted_api_credentials")
       .select("credential_type, masked_hint")
       .eq("node_id", node.id),
+    isSuperAdmin
+      ? admin
+          .from("node_read_api_keys")
+          .select("*")
+          .eq("node_id", node.id)
+          .eq("is_active", true)
+          .is("revoked_at", null)
+          .order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] as NodeReadApiKeyRecord[] }),
   ]);
   const latest = liveReadings[0] ?? null;
+
+  const initialReadKeys: ReadApiKeyItem[] = isSuperAdmin
+    ? ((readKeysRes.data ?? []) as NodeReadApiKeyRecord[]).map((row) => {
+        let rawKey = "";
+        try {
+          rawKey = decryptReadApiKey(row);
+        } catch {
+          rawKey = "";
+        }
+        return {
+          id: row.id,
+          node_id: row.node_id,
+          node_code: node.node_code,
+          node_name: node.name,
+          location: node.location ?? null,
+          label: row.label,
+          key_prefix: row.key_prefix,
+          raw_key: rawKey,
+          last_used_at: row.last_used_at,
+          created_at: row.created_at,
+        };
+      })
+    : [];
 
   const initialPayload = {
     success: true,
@@ -87,9 +126,17 @@ export default async function NodeApiPage({
     <div className="space-y-6">
       <NodeHeaderTabs
         node={node}
-        canConfigure={perms.canConfigure || ctx.profile.role === "super_admin"}
+        canConfigure={perms.canConfigure || isSuperAdmin}
         canViewDocs={true}
       />
+      {isSuperAdmin && (
+        <ExternalReadApiKeysCard
+          nodeId={node.id}
+          nodeCode={node.node_code}
+          nodeLocation={node.location ?? null}
+          initialKeys={initialReadKeys}
+        />
+      )}
       <JsonApiViewer
         nodeId={node.id}
         nodeCode={node.node_code}
