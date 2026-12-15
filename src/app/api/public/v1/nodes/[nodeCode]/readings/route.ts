@@ -3,6 +3,8 @@ import { authenticatePublicReadRequest, PUBLIC_CORS_HEADERS } from "@/lib/api/re
 import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
 import { apiError, apiSuccess } from "@/lib/api/response";
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS() {
   return new NextResponse(null, { status: 204, headers: PUBLIC_CORS_HEADERS });
 }
@@ -58,7 +60,10 @@ export async function GET(
         pagination: { limit, offset, total: liveReadings.length },
       },
       200,
-      headers
+      {
+        ...headers,
+        "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+      }
     );
   } catch (err) {
     return apiError(
