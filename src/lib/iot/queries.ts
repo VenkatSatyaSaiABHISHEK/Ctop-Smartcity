@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/server";
 import { DEMO_CATEGORIES, DEMO_NODES, isDemoMode } from "@/lib/demo/mock-store";
+import { computeNodeStatus } from "@/lib/iot/status";
 import type { Category, NodeRecord, UserRole } from "@/types/database";
 
 export async function getAuthorizedCategoryIds(
@@ -111,5 +112,13 @@ export async function listAuthorizedNodes(
   }
 
   const { data } = await query.returns<NodeRecord[]>();
-  return data ?? [];
+  return (data ?? []).map((n) => ({
+    ...n,
+    status: computeNodeStatus({
+      isEnabled: n.is_enabled,
+      lastReadingAt: n.last_reading_at,
+      lastSyncError: n.last_sync_error,
+      expectedIntervalSeconds: n.expected_interval_seconds,
+    }),
+  }));
 }

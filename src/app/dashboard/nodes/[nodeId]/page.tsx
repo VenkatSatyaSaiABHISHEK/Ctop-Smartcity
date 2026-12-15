@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { NodeHeaderTabs } from "@/components/nodes/NodeHeaderTabs";
 import { AutoRefreshLive } from "@/components/nodes/AutoRefreshLive";
 import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
+import { computeNodeStatus } from "@/lib/iot/status";
 import { formatISTDateTime } from "@/lib/format/datetime";
 import {
   DEMO_DATA_SOURCES,
@@ -100,6 +101,38 @@ export default async function NodeDetailPage({
   }
 
   const latest = readingList[0] ?? null;
+  const liveLastReadingAt = latest?.recorded_at ?? node.last_reading_at;
+  const liveStatus = computeNodeStatus({
+    isEnabled: node.is_enabled,
+    lastReadingAt: liveLastReadingAt,
+    lastSyncError: node.last_sync_error,
+    expectedIntervalSeconds: node.expected_interval_seconds,
+  });
+
+  if (
+    !isDemoMode() &&
+    (liveStatus !== node.status || (latest?.recorded_at && latest.recorded_at !== node.last_reading_at))
+  ) {
+    const admin = createAdminClient();
+    void admin
+      .from("nodes")
+      .update({
+        status: liveStatus,
+        last_reading_at: liveLastReadingAt,
+        last_sync_at: new Date().toISOString(),
+      })
+      .eq("id", node.id);
+  }
+
+  const displayNode: NodeRecord = {
+    ...node,
+    status: liveStatus,
+    last_reading_at: liveLastReadingAt,
+  };
+  const displaySiblings = siblingNodes.map((s) =>
+    s.id === node.id ? { ...s, status: liveStatus } : s
+  );
+
   const startIdx = (currentPage - 1) * pageSize;
   const pagedReadings = readingList.slice(startIdx, startIdx + pageSize);
   const hasOlder = readingList.length > startIdx + pageSize && currentPage < 400;
@@ -108,10 +141,10 @@ export default async function NodeDetailPage({
   return (
     <div className="space-y-6">
       <NodeHeaderTabs
-        node={node}
+        node={displayNode}
         canConfigure={perms.canConfigure || ctx.profile.role === "super_admin"}
         canViewDocs={perms.canViewDocs || ctx.profile.role === "super_admin"}
-        siblingNodes={siblingNodes}
+        siblingNodes={displaySiblings}
       />
 
       {/* Dynamic Sensor Parameter Cards */}
@@ -305,7 +338,7 @@ export default async function NodeDetailPage({
           <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E5E7EB]">
             <dt className="text-[#64748B]">Last Data Received</dt>
             <dd className="mt-1 font-medium text-[#111827]">
-              {formatISTDateTime(node.last_reading_at, "Never")}
+              {formatISTDateTime(displayNode.last_reading_at, "Never")}
             </dd>
           </div>
           <div className="rounded-lg bg-[#F8FAFC] p-3 border border-[#E5E7EB]">

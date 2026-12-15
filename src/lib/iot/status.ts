@@ -1,10 +1,17 @@
 import type { NodeStatus } from "@/types/database";
 
+// User-configured health thresholds:
+// - Online: latest reading within 10 minutes
+// - Delayed: 10 to 30 minutes since last reading
+// - Offline: more than 30 minutes since last reading
+export const NODE_DELAYED_AFTER_SECONDS = 10 * 60;
+export const NODE_OFFLINE_AFTER_SECONDS = 30 * 60;
+
 export function computeNodeStatus(params: {
   isEnabled: boolean;
   lastReadingAt: string | null;
   lastSyncError: string | null;
-  expectedIntervalSeconds: number;
+  expectedIntervalSeconds?: number;
   warningMultiplier?: number;
   offlineMultiplier?: number;
   nowMs?: number;
@@ -28,14 +35,11 @@ export function computeNodeStatus(params: {
   }
 
   const ageSeconds = Math.max(0, (now - lastMs) / 1000);
-  const expected = Math.max(10, params.expectedIntervalSeconds);
-  const warnThreshold = expected * (params.warningMultiplier ?? 2.0);
-  const offlineThreshold = expected * (params.offlineMultiplier ?? 5.0);
 
-  if (ageSeconds <= warnThreshold) {
+  if (ageSeconds <= NODE_DELAYED_AFTER_SECONDS) {
     return "online";
   }
-  if (ageSeconds <= offlineThreshold) {
+  if (ageSeconds <= NODE_OFFLINE_AFTER_SECONDS) {
     return "delayed";
   }
   return "offline";

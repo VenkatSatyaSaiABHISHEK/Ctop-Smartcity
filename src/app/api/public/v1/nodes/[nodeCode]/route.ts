@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authenticatePublicReadRequest, PUBLIC_CORS_HEADERS } from "@/lib/api/read-keys";
 import { fetchLiveReadingsForNode } from "@/lib/iot/live-readings";
+import { computeNodeStatus } from "@/lib/iot/status";
 import { apiError, apiSuccess } from "@/lib/api/response";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,13 @@ export async function GET(
   try {
     const liveReadings = await fetchLiveReadingsForNode(node.id, { results });
     const latest = liveReadings[0] ?? null;
+    const liveLastReadingAt = latest?.recorded_at ?? node.last_reading_at;
+    const liveStatus = computeNodeStatus({
+      isEnabled: node.is_enabled,
+      lastReadingAt: liveLastReadingAt,
+      lastSyncError: node.last_sync_error,
+      expectedIntervalSeconds: node.expected_interval_seconds,
+    });
 
     return apiSuccess(
       {
@@ -34,9 +42,9 @@ export async function GET(
           category: node.category
             ? { name: node.category.name, slug: node.category.slug }
             : null,
-          status: node.status,
+          status: liveStatus,
           update_interval_seconds: node.expected_interval_seconds,
-          last_seen_at: latest?.recorded_at ?? node.last_reading_at ?? node.last_sync_at,
+          last_seen_at: liveLastReadingAt ?? node.last_sync_at,
         },
         latest: latest
           ? {
